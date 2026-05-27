@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CORG - Gestion des Unités</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght=400;500;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body{
+    background:#e2e8f0;
+    color:#1e293b;
+    min-height:100vh;
+    padding:40px 20px;
+}
+
+.header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1700px;
+    margin: 0 auto 40px auto;
+    border-bottom: 2px solid #cbd5e1;
+    padding-bottom: 20px;
+}
+
+h1{
+    font-size:32px;
+    font-weight:700;
+    color:#0f172a;
+    letter-spacing:-0.5px;
+}
+
+.console-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.console-container label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.console-input {
+    width: 300px;
+    padding: 10px 14px;
+    background: #0f172a;
+    color: #4ade80; 
+    border: 1px solid #334155;
+    border-radius: 8px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 14px;
+    font-weight: bold;
+    outline: none;
+    transition: all 0.2s ease;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.console-input:focus {
+    border-color: #4ade80;
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.2);
+}
+
+@keyframes shakeError {
+    0%, 100% { transform: translateX(0); border-color: #ef4444; }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+}
+
+.console-error {
+    animation: shakeError 0.4s ease-in-out;
+    border-color: #ef4444 !important;
+    color: #f87171 !important;
+}
+
+.main-layout {
+    display: flex;
+    gap: 30px;
+    max-width: 1700px;
+    margin: auto;
+    align-items: flex-start;
+}
+
+.container{
+    flex: 1;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:24px;
+}
+
+.unit{
+    background:#ffffff;
+    border-radius:12px;
+    padding:24px;
+    transition: all 0.2s ease-in-out;
+    border:1px solid #cbd5e1;
+    position: relative;
+    overflow: hidden;
+}
+
+.unit:hover{
+    transform: translateY(-4px);
+    border-color: #3b82f6;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+}
+
+.unit h2{
+    background:transparent;
+    color:#0f172a;
+    padding:0 0 16px 0;
+    margin-bottom:20px;
+    text-align:left;
+    font-size:20px;
+    font-weight:600;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.row {
+    display: flex;
+    gap: 12px;
+}
+
+.row select {
+    flex: 1;
+}
+
+.weapons-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.unit input, .unit select, .agent-panel input, .agent-panel select, .modal-content input, .modal-content select{
+    width:100%;
+    padding:10px 14px;
+    border:1px solid #cbd5e1;
+    border-radius:8px;
+    margin-bottom:14px;
+    background:#f8fafc;
+    color:#0f172a;
+    font-size:14px;
+    font-weight:500;
+    outline:none;
+    transition: all 0.15s ease;
+}
+
+.unit input:focus, .unit select:focus, .agent-panel input:focus, .modal-content input:focus, .modal-content select:focus{
+    border-color: #3b82f6;
+}
+
+.members-input.drag-over {
+    border-color: #22c55e !important;
+    background-color: #f0fdf4 !important;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+}
+
+.unit select, .agent-panel select, .modal-content select{
+    cursor:pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+    padding-right: 40px;
+}
+
+.info{
+    padding:10px;
+    border-radius:8px;
+    text-align:center;
+    font-weight:600;
+    font-size:14px;
+    letter-spacing: 0.3px;
+    transition: all 0.2s ease;
+    margin-top: 6px;
+}
+
+.timer-display {
+    display: none; 
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 8px;
+    background: #ffffff;
+    color: #e11d48; 
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    border: 1px solid #fee2e2; 
+    box-shadow: 0 2px 8px rgba(225, 29, 72, 0.06);
+}
+
+.timer-display span {
+    font-size: 15px;
+    display: inline-block;
+    animation: pulseIcon 2s infinite ease-in-out; 
+}
+
+@keyframes pulseIcon {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+}
+
+/* PANNEAU DES AGENTS */
+.agent-panel {
+    width: 320px;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #cbd5e1;
+    position: sticky;
+    top: 40px; 
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+}
+
+.agent-panel h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 4px;
+}
+
+.agent-panel p {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 16px;
+}
+
+.agent-form-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.agent-form-row input {
+    margin-bottom: 0;
+}
+
+.btn-add-agent {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.btn-add-agent:hover {
+    background: #2563eb;
+}
+
+.agents-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.agent-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: grab; 
+    user-select: none;
+    transition: all 0.15s;
+}
+
+.agent-item:active {
+    cursor: grabbing;
+    opacity: 0.6;
+    background: #e2e8f0;
+}
+
+.agent-info-box {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+}
+
+.agent-name-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.agent-assignment-text {
+    font-size: 11px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.agent-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.btn-details-agent {
+    background: transparent;
+    border: none;
+    color: #64748b;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 6px 8px;
+    border-radius: 6px;
+    transition: all 0.15s;
+}
+
+.btn-details-agent:hover {
+    color: #1e293b;
+    background: #cbd5e1;
+}
+
+.btn-delete-agent {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 6px 8px;
+    border-radius: 6px;
+    transition: all 0.15s;
+}
+
+.btn-delete-agent:hover {
+    color: #ef4444;
+    background: #fee2e2;
+}
+
+/* FENÊTRE MODALE */
+.modal-overlay {
+    display: none; 
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.4); 
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: #ffffff;
+    width: 500px;
+    padding: 28px;
+    border-radius: 12px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    border: 1px solid #cbd5e1;
+    animation: modalSlide 0.2s ease-out;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+@keyframes modalSlide {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-content h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 6px;
+}
+
+.modal-content p {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+.modal-content label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: block;
+    margin-bottom: 6px;
+}
+
+/* COMPOSANT MULTI-SELECT DROPDOWN ÉPURÉ */
+.custom-multiselect-container {
+    position: relative;
+    margin-bottom: 14px;
+}
+
+.multiselect-trigger-field {
+    min-height: 42px;
+    width: 100%;
+    padding: 8px 40px 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 14px;
+    row-gap: 6px;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+}
+
+.multiselect-trigger-field::after {
+    content: "";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: contain;
+    pointer-events: none;
+}
+
+.multiselect-placeholder {
+    color: #94a3b8;
+    font-size: 14px;
+    font-weight: 500;
+    user-select: none;
+}
+
+.multiselect-dropdown-list {
+    display: none;
+    position: absolute;
+    top: 105%;
+    left: 0;
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    z-index: 10;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+.multiselect-dropdown-list div {
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #334155;
+    cursor: pointer;
+    transition: background 0.1s;
+}
+
+.multiselect-dropdown-list div:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.multiselect-inline-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+    background: transparent;
+    border: none;
+    padding: 2px 0;
+    position: relative;
+}
+
+.multiselect-inline-badge span {
+    display: inline-block;
+    width: 0;
+    opacity: 0;
+    overflow: hidden;
+    color: #ef4444;
+    font-weight: 700;
+    margin-left: 0;
+    transition: all 0.15s ease;
+    cursor: pointer;
+    text-align: right;
+}
+
+.multiselect-inline-badge:hover span {
+    width: 14px;
+    opacity: 1;
+    margin-left: 5px;
+}
+
+.agent-specs-badges, .agent-habils-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.badge-spec {
+    background: #e0f2fe;
+    color: #0369a1;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid #bae6fd;
+}
+
+.badge-habil {
+    background: #fef2f2;
+    color: #991b1b;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid #fca5a5;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.btn-modal-close {
+    background: #e2e8f0;
+    color: #475569;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.btn-modal-close:hover {
+    background: #cbd5e1;
+}
+
+.btn-modal-save {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.btn-modal-save:hover {
+    background: #2563eb;
+}
+
+/* STATUTS COULEURS */
+.dispo{ background:rgba(16, 185, 129, 0.12); color:#059669; border: 1px solid rgba(16, 185, 129, 0.25); }
+.inter{ background:rgba(239, 68, 68, 0.12); color:#dc2626; border: 1px solid rgba(239, 68, 68, 0.25); }
+.pause{ background:rgba(245, 158, 11, 0.12); color:#d97706; border: 1px solid rgba(245, 158, 11, 0.25); }
+.off{ background:rgba(100, 116, 139, 0.12); color:#475569; border: 1px solid rgba(100, 116, 139, 0.25); }
+.proc{ background:rgba(59, 130, 246, 0.12); color:#2563eb; border: 1px solid rgba(59, 130, 246, 0.25); }
+.ctrl{ background:rgba(139, 92, 246, 0.12); color:#7c3aed; border: 1px solid rgba(139, 92, 246, 0.25); }
+.poursuite{ background:#6b7280; color:#ffffff; border:1px solid #4b5563; }
+.enquete{ background:rgba(14, 116, 144, 0.12); color:#0e7490; border: 1px solid rgba(14, 116, 144, 0.25); }
+
+.footer{
+    text-align:center;
+    margin-top:60px;
+    color:#64748b;
+    font-size:13px;
+    font-weight: 500;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header-bar">
+    <h1>CORG - Gestion des Unités</h1>
+    <div class="console-container">
+        <label for="cmdConsole">Console de Commandes (+)</label>
+        <input type="text" id="cmdConsole" class="console-input" placeholder="+setall ou +clearall...">
+    </div>
+</div>
+
+<div class="main-layout">
+    
+    <div class="container">
+        <div class="grid" id="unitsContainer"></div>
+        <div class="footer">
+            CORG • Système de gestion des unités operationales
+        </div>
+    </div>
+
+    <div class="agent-panel">
+        <h2>Effectifs / Agents 👤</h2>
+        <p>Glisse l'agent vers la case d'une unité pour l'ajouter.</p>
+        <div class="agent-form-row">
+            <input type="text" id="agentInput" placeholder="Nom de l'agent (ex: SGT. Dupuis)...">
+            <button class="btn-add-agent" id="btnAddAgent">Ajouter</button>
+        </div>
+        <div class="agents-list" id="agentsList"></div>
+    </div>
+
+</div>
+
+<div class="modal-overlay" id="agentModal">
+    <div class="modal-content">
+        <h3>Fiche d'Information Agent</h3>
+        <p>Gerez l'identité civile et opérationnelle de votre effectif.</p>
+        
+        <label>Grade Gendarmerie</label>
+        <div class="custom-multiselect-container">
+            <div class="multiselect-trigger-field" id="rankTrigger">
+                <span class="multiselect-placeholder">Sélectionner un grade...</span>
+            </div>
+            <div class="multiselect-dropdown-list" id="rankDropdownList"></div>
+        </div>
+
+        <label for="modalAgentFirstname">Prénom</label>
+        <input type="text" id="modalAgentFirstname" placeholder="Ex: Arthur">
+
+        <label for="modalAgentLastname">Nom</label>
+        <input type="text" id="modalAgentLastname" placeholder="Ex: Dupont">
+
+        <label>Spécialités / Unité d'origine</label>
+        <div class="custom-multiselect-container">
+            <div class="multiselect-trigger-field" id="specTrigger">
+                <span class="multiselect-placeholder">Sélectionner des spécialités...</span>
+            </div>
+            <div class="multiselect-dropdown-list" id="specDropdownList"></div>
+        </div>
+
+        <label>Habilitations Armes / Matériels</label>
+        <div class="custom-multiselect-container">
+            <div class="multiselect-trigger-field" id="habilTrigger">
+                <span class="multiselect-placeholder">Sélectionner des matériels...</span>
+            </div>
+            <div class="multiselect-dropdown-list" id="habilDropdownList"></div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-modal-close" id="btnModalClose">Fermer</button>
+            <button class="btn-modal-save" id="btnModalSave">Sauvegarder</button>
+        </div>
+    </div>
+</div>
+
+<script>
+
+const container = document.getElementById("unitsContainer");
+
+const statuts = {
+    "Disponible": "dispo",
+    "En intervention": "inter",
+    "En pause": "pause",
+    "Hors service": "off",
+    "En procédure": "proc",
+    "En contrôle": "ctrl",
+    "Course poursuite": "poursuite",
+    "Sur une enquête": "enquete"
+};
+
+// LISTE DES GRADES MISE À JOUR AVEC GND (Gendarme de carrière) SOUS GSC (Gendarme sous contrat)
+const listeGradesDisponibles = [
+    "GAV (Gendarme Adjoint Volontaire)",
+    "BRI (Brigadier)",
+    "BRC (Brigadier-Chef)",
+    "MDL (Maréchal des Logis)",
+    "GSC (Gendarme sous contrat)",
+    "GND (Gendarme de carrière)",
+    "MDC (Maréchal des Logis-Chef)",
+    "ADJ (Adjudant)",
+    "ADC (Adjudant-Chef)",
+    "MJR (Major)",
+    "SLT (Sous-Lieutenant)",
+    "LTN (Lieutenant)",
+    "CNE (Capitaine)",
+    "CEN (Chef d'Escadron)",
+    "LCL (Lieutenant-Colonel)",
+    "COL (Colonel)"
+];
+
+const listeSpecsDisponibles = ["GM", "GD", "PSIG", "GIGN", "CIR", "EDCF", "PGHM", "SR", "MIP", "AMIP", "OPJ", "APJ", "APJA"];
+const listeHabilsDisponibles = ["HK UMP 9", "HK G36C", "BENELLI M4", "HK 416", "COUGAR", "SIG SAUER SP 2022", "PIE", "LBD 40", "BPT", "HOLSTER CUISSE", "LAMPE ARME", "GLOCK 18", "THP"];
+
+const unitTimers = {};
+const unitSecondsTracked = {}; 
+
+let agentsDatabase = JSON.parse(localStorage.getItem("corg_agents_db")) || {};
+let listAllAgents = JSON.parse(localStorage.getItem("corg_agents_list")) || [];
+
+let selectedRankTmp = "";
+let selectedSpecsTmp = [];
+let selectedHabilsTmp = [];
+
+const rankTrigger = document.getElementById("rankTrigger");
+const rankDropdownList = document.getElementById("rankDropdownList");
+const specTrigger = document.getElementById("specTrigger");
+const specDropdownList = document.getElementById("specDropdownList");
+const habilTrigger = document.getElementById("habilTrigger");
+const habilDropdownList = document.getElementById("habilDropdownList");
+
+function toggleDropdown(dropdown) {
+    dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
+}
+
+document.addEventListener("click", (e) => {
+    if (!rankTrigger.contains(e.target) && !rankDropdownList.contains(e.target)) rankDropdownList.style.display = "none";
+    if (!specTrigger.contains(e.target) && !specDropdownList.contains(e.target)) specDropdownList.style.display = "none";
+    if (!habilTrigger.contains(e.target) && !habilDropdownList.contains(e.target)) habilDropdownList.style.display = "none";
+});
+
+rankTrigger.addEventListener("click", () => { toggleDropdown(rankDropdownList); renderDropdownOptions("rank"); });
+specTrigger.addEventListener("click", () => { toggleDropdown(specDropdownList); renderDropdownOptions("spec"); });
+habilTrigger.addEventListener("click", () => { toggleDropdown(habilDropdownList); renderDropdownOptions("habil"); });
+
+function renderDropdownOptions(type) {
+    if (type === "rank") {
+        rankDropdownList.innerHTML = "";
+        listeGradesDisponibles.forEach(opt => {
+            if (selectedRankTmp !== opt) {
+                const div = document.createElement("div");
+                div.textContent = opt;
+                div.onclick = () => { selectRankValue(opt); };
+                rankDropdownList.appendChild(div);
+            }
+        });
+    } else if (type === "spec") {
+        specDropdownList.innerHTML = "";
+        listeSpecsDisponibles.forEach(opt => {
+            if (!selectedSpecsTmp.includes(opt)) {
+                const div = document.createElement("div");
+                div.textContent = opt;
+                div.onclick = () => { addMultiSelectValue("spec", opt); };
+                specDropdownList.appendChild(div);
+            }
+        });
+        if (specDropdownList.children.length === 0) {
+            specDropdownList.innerHTML = "<div style='color:#94a3b8; font-style:italic;'>Tout est sélectionné</div>";
+        }
+    } else {
+        habilDropdownList.innerHTML = "";
+        listeHabilsDisponibles.forEach(opt => {
+            if (!selectedHabilsTmp.includes(opt)) {
+                const div = document.createElement("div");
+                div.textContent = opt;
+                div.onclick = () => { addMultiSelectValue("habil", opt); };
+                habilDropdownList.appendChild(div);
+            }
+        });
+        if (habilDropdownList.children.length === 0) {
+            habilDropdownList.innerHTML = "<div style='color:#94a3b8; font-style:italic;'>Tout est sélectionné</div>";
+        }
+    }
+}
+
+function selectRankValue(val) {
+    selectedRankTmp = val;
+    renderTriggerFields("rank");
+    rankDropdownList.style.display = "none";
+}
+
+function removeRankValue() {
+    selectedRankTmp = "";
+    renderTriggerFields("rank");
+}
+
+function addMultiSelectValue(type, val) {
+    if (type === "spec") {
+        if (!selectedSpecsTmp.includes(val)) selectedSpecsTmp.push(val);
+        renderTriggerFields("spec");
+        renderDropdownOptions("spec");
+    } else {
+        if (!selectedHabilsTmp.includes(val)) selectedHabilsTmp.push(val);
+        renderTriggerFields("habil");
+        renderDropdownOptions("habil");
+    }
+}
+
+function removeMultiSelectValue(type, val) {
+    if (type === "spec") {
+        selectedSpecsTmp = selectedSpecsTmp.filter(v => v !== val);
+        renderTriggerFields("spec");
+        renderDropdownOptions("spec");
+    } else {
+        selectedHabilsTmp = selectedHabilsTmp.filter(v => v !== val);
+        renderTriggerFields("habil");
+        renderDropdownOptions("habil");
+    }
+}
+
+function renderTriggerFields(type) {
+    if (type === "rank") {
+        rankTrigger.innerHTML = "";
+        if (!selectedRankTmp) {
+            rankTrigger.innerHTML = `<span class="multiselect-placeholder">Sélectionner un grade...</span>`;
+        } else {
+            const badge = document.createElement("span");
+            badge.className = "multiselect-inline-badge";
+            badge.innerHTML = `${selectedRankTmp} <span>✕</span>`;
+            badge.querySelector("span").onclick = (e) => {
+                e.stopPropagation();
+                removeRankValue();
+            };
+            rankTrigger.appendChild(badge);
+        }
+    } else if (type === "spec") {
+        specTrigger.innerHTML = "";
+        if (selectedSpecsTmp.length === 0) {
+            specTrigger.innerHTML = `<span class="multiselect-placeholder">Sélectionner des spécialités...</span>`;
+        } else {
+            selectedSpecsTmp.forEach(val => {
+                const badge = document.createElement("span");
+                badge.className = "multiselect-inline-badge";
+                badge.innerHTML = `${val} <span>✕</span>`;
+                badge.querySelector("span").onclick = (e) => {
+                    e.stopPropagation();
+                    removeMultiSelectValue("spec", val);
+                };
+                specTrigger.appendChild(badge);
+            });
+        }
+    } else {
+        habilTrigger.innerHTML = "";
+        if (selectedHabilsTmp.length === 0) {
+            habilTrigger.innerHTML = `<span class="multiselect-placeholder">Sélectionner des matériels...</span>`;
+        } else {
+            selectedHabilsTmp.forEach(val => {
+                const badge = document.createElement("span");
+                badge.className = "multiselect-inline-badge";
+                badge.innerHTML = `${val} <span>✕</span>`;
+                badge.querySelector("span").onclick = (e) => {
+                    e.stopPropagation();
+                    removeMultiSelectValue("habil", val);
+                };
+                habilTrigger.appendChild(badge);
+            });
+        }
+    }
+}
+
+for(let i = 1; i <= 30; i++){
+    const unit = document.createElement("div");
+    unit.className = "unit";
+    unit.innerHTML = `
+        <h2 id="unitTitle${i}">Unité ${i}</h2>
+        <input type="text" id="name${i}" placeholder="Nom de l'unité...">
+        <input type="text" id="members${i}" class="members-input" placeholder="Membres de la patrouille..." data-unit-id="${i}">
+        <input type="text" id="vehicle${i}" placeholder="Véhicule employé...">
+        <select id="sector${i}">
+            <option value="" disabled selected hidden>Secteur de patrouille...</option>
+            <option value="N/A">N/A</option>
+            <option value="PARIS CENTRE">PARIS CENTRE</option>
+            <option value="ÉVRY">ÉVRY</option>
+            <option value="CERGY">CERGY</option>
+            <option value="SEINE-SAINT-DENIS">SEINE-SAINT-DENIS</option>
+            <option value="YVELINES">YVELINES</option>
+            <option value="HAUTS-DE-SEINE">HAUTS-DE-SEINE</option>
+            <option value="VAL-DE-MARNE">VAL-DE-MARNE</option>
+            <option value="CORBEIL-ESSONNES">CORBEIL-ESSONNES</option>
+        </select>
+        <div class="weapons-group">
+            <select id="weaponsA_${i}">
+                <option value="" disabled selected hidden>Armement complémentaire 1...</option>
+                <option value="N/A">N/A</option>
+                <option value="HK UMP 9">HK UMP 9</option>
+                <option value="HK G36C">HK G36C</option>
+                <option value="BENELLI M4">BENELLI M4</option>
+                <option value="HK 416">HK 416</option>
+                <option value="COUGAR">COUGAR</option>
+            </select>
+            <select id="weaponsB_${i}"><option value="" disabled selected hidden>Armement complémentaire 2...</option><option value="N/A">N/A</option><option value="HK UMP 9">HK UMP 9</option><option value="HK G36C">HK G36C</option><option value="BENELLI M4">BENELLI M4</option><option value="HK 416">HK 416</option><option value="COUGAR">COUGAR</option></select>
+            <select id="weaponsC_${i}"><option value="" disabled selected hidden>Armement complémentaire 3...</option><option value="N/A">N/A</option><option value="HK UMP 9">HK UMP 9</option><option value="HK G36C">HK G36C</option><option value="BENELLI M4">BENELLI M4</option><option value="HK 416">HK 416</option><option value="COUGAR">COUGAR</option></select>
+            <select id="weaponsD_${i}"><option value="" disabled selected hidden>Armement complémentaire 4...</option><option value="N/A">N/A</option><option value="HK UMP 9">HK UMP 9</option><option value="HK G36C">HK G36C</option><option value="BENELLI M4">BENELLI M4</option><option value="HK 416">HK 416</option><option value="COUGAR">COUGAR</option></select>
+        </div>
+        <input type="text" id="info${i}" placeholder="Informations supplémentaires...">
+        <div class="row">
+            <select id="opj${i}"><option value="" disabled selected hidden>OPJ...</option><option value="N/A">N/A</option><option value="Oui">Oui</option><option value="Non">Non</option></select>
+            <select id="numberChoice${i}"><option value="" disabled selected hidden>Choix...</option><option value="N/A">N/A</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+        </div>
+        <select class="status" id="status${i}">
+            <option>Disponible</option><option>En intervention</option><option>En pause</option><option>Hors service</option><option>En procédure</option><option>En contrôle</option><option>Course poursuite</option><option>Sur une enquête</option>
+        </select>
+        <div class="info dispo" id="display${i}">Disponible</div>
+        <div class="timer-display" id="timer${i}"><span>⏱️</span> Engagé depuis : <p class="time-text" style="display:inline; font-weight:700;">00:00</p></div>
+    `;
+    container.appendChild(unit);
+
+    const selectStatus = document.getElementById(`status${i}`);
+    const inputName = document.getElementById(`name${i}`);
+    const title = document.getElementById(`unitTitle${i}`);
+    const membersInput = document.getElementById(`members${i}`);
+    const vehicleInput = document.getElementById(`vehicle${i}`);
+    const sectorSelect = document.getElementById(`sector${i}`);
+    const infoInput = document.getElementById(`info${i}`);
+    const opjSelect = document.getElementById(`opj${i}`);
+    const numberChoiceSelect = document.getElementById(`numberChoice${i}`);
+    const weapA = document.getElementById(`weaponsA_${i}`);
+    const weapB = document.getElementById(`weaponsB_${i}`);
+    const weapC = document.getElementById(`weaponsC_${i}`);
+    const weapD = document.getElementById(`weaponsD_${i}`);
+
+    const fieldsToSave = [inputName, membersInput, vehicleInput, sectorSelect, infoInput, opjSelect, numberChoiceSelect, weapA, weapB, weapC, weapD];
+    fieldsToSave.forEach(field => {
+        field.addEventListener("change", saveAllUnitsToStorage);
+        field.addEventListener("input", saveAllUnitsToStorage);
+    });
+
+    opjSelect.addEventListener("change", () => {
+        numberChoiceSelect.style.display = (opjSelect.value === "Non" || opjSelect.value === "N/A" || opjSelect.value === "") ? "none" : "block";
+    });
+
+    selectStatus.addEventListener("change", () => { updateUnitStatusVisual(i, selectStatus.value.trim()); saveAllUnitsToStorage(); });
+    inputName.addEventListener("input", () => { title.textContent = inputName.value.trim() !== "" ? inputName.value : `Unité ${i}`; updateAllAgentsAssignments(); });
+    membersInput.addEventListener("input", () => { updateAllAgentsAssignments(); });
+
+    membersInput.addEventListener("dragover", (e) => { e.preventDefault(); membersInput.classList.add("drag-over"); });
+    membersInput.addEventListener("dragleave", () => { membersInput.classList.remove("drag-over"); });
+    membersInput.addEventListener("drop", (e) => {
+        e.preventDefault(); membersInput.classList.remove("drag-over");
+        const name = e.dataTransfer.getData("text/plain"); if (!name) return;
+        if (membersInput.value.trim() === "") { membersInput.value = name; } else {
+            const currentNames = membersInput.value.split(',').map(n => n.trim());
+            if(!currentNames.includes(name)) membersInput.value = membersInput.value.trim() + ", " + name;
+        }
+        updateAllAgentsAssignments(); saveAllUnitsToStorage();
+    });
+}
+
+function updateUnitStatusVisual(unitId, statusValue, preExistingSeconds = 0) {
+    const displayElement = document.getElementById(`display${unitId}`);
+    const selectStatus = document.getElementById(`status${unitId}`);
+    const timerElement = document.getElementById(`timer${unitId}`);
+    const timeTextElement = timerElement.querySelector(".time-text");
+
+    selectStatus.value = statusValue; displayElement.textContent = statusValue; displayElement.className = "info";
+    if (statuts[statusValue]) displayElement.classList.add(statuts[statusValue]);
+
+    const needsTimer = ["En intervention", "Course poursuite", "En contrôle", "En pause", "Sur une enquête"].includes(statusValue);
+    if (needsTimer) {
+        if (!unitTimers[unitId]) {
+            timerElement.style.display = "flex"; unitSecondsTracked[unitId] = preExistingSeconds;
+            unitTimers[unitId] = setInterval(() => {
+                unitSecondsTracked[unitId]++;
+                let minutes = Math.floor(unitSecondsTracked[unitId] / 60);
+                let seconds = unitSecondsTracked[unitId] % 60;
+                timeTextElement.textContent = `${minutes < 10 ? "0" + minutes : minutes}:${seconds < 10 ? "0" + seconds : seconds}`;
+                if(unitSecondsTracked[unitId] % 5 === 0) saveAllUnitsToStorage();
+            }, 1000);
+        }
+    } else {
+        if (unitTimers[unitId]) { clearInterval(unitTimers[unitId]); delete unitTimers[unitId]; }
+        delete unitSecondsTracked[unitId]; timerElement.style.display = "none";
+    }
+}
+
+const agentInput = document.getElementById("agentInput");
+const btnAddAgent = document.getElementById("btnAddAgent");
+const agentsList = document.getElementById("agentsList");
+const agentModal = document.getElementById("agentModal");
+const btnModalClose = document.getElementById("btnModalClose");
+const btnModalSave = document.getElementById("btnModalSave");
+let currentEditingAgentName = ""; 
+
+function renderAgentElement(agentName) {
+    const agentItem = document.createElement("div");
+    agentItem.className = "agent-item";
+    agentItem.setAttribute("draggable", "true");
+    agentItem.setAttribute("data-agent-name", agentName); 
+    
+    const safeId = btoa(encodeURIComponent(agentName)).replace(/=/g, '');
+    agentItem.innerHTML = `
+        <div class="agent-info-box">
+            <span class="agent-name-text" id="nameDisplay-${safeId}">👤 ${agentName}</span>
+            <div class="agent-specs-badges" id="specs-${safeId}"></div>
+            <div class="agent-habils-badges" id="habils-${safeId}"></div>
+            <span class="agent-assignment-text" style="margin-top: 4px;">Disponible</span>
+        </div>
+        <div class="agent-actions">
+            <button class="btn-details-agent">⋮</button>
+            <button class="btn-delete-agent">✕</button>
+        </div>
+    `;
+
+    agentItem.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", agentName); });
+    agentItem.querySelector(".btn-details-agent").addEventListener("click", () => { openAgentModal(agentName); });
+    agentItem.querySelector(".btn-delete-agent").addEventListener("click", () => {
+        agentItem.remove(); delete agentsDatabase[agentName];
+        listAllAgents = listAllAgents.filter(a => a !== agentName);
+        saveAgentsToStorage(); updateAllAgentsAssignments();
+    });
+
+    agentsList.appendChild(agentItem);
+    updateAgentBadgesDisplay(agentName);
+}
+
+function updateAgentBadgesDisplay(agentName) {
+    const safeId = btoa(encodeURIComponent(agentName)).replace(/=/g, '');
+    const nameDisplay = document.getElementById(`nameDisplay-${safeId}`);
+    const containerSpecs = document.getElementById(`specs-${safeId}`);
+    const containerHabils = document.getElementById(`habils-${safeId}`);
+    if (!containerSpecs || !containerHabils) return;
+
+    containerSpecs.innerHTML = ""; containerHabils.innerHTML = "";
+    const data = agentsDatabase[agentName];
+    if (data) {
+        if(data.rank) {
+            const shortRank = data.rank.split(" ")[0];
+            nameDisplay.textContent = `👤 [${shortRank}] ${agentName}`;
+        } else {
+            nameDisplay.textContent = `👤 ${agentName}`;
+        }
+
+        if (data.specialities) {
+            data.specialities.forEach(spec => {
+                const b = document.createElement("span"); b.className = "badge-spec"; b.textContent = spec; containerSpecs.appendChild(b);
+            });
+        }
+        if (data.habilitations) {
+            data.habilitations.forEach(habil => {
+                const b = document.createElement("span"); b.className = "badge-habil"; b.textContent = habil; containerHabils.appendChild(b);
+            });
+        }
+    }
+}
+
+function addAgent() {
+    const agentName = agentInput.value.trim();
+    if(agentName === "" || listAllAgents.includes(agentName)) return;
+    agentsDatabase[agentName] = { firstname: "", lastname: "", rank: "", habilitations: [], specialities: [] };
+    listAllAgents.push(agentName);
+    renderAgentElement(agentName); saveAgentsToStorage();
+    agentInput.value = ""; agentInput.focus(); updateAllAgentsAssignments();
+}
+
+function openAgentModal(agentName) {
+    currentEditingAgentName = agentName;
+    const data = agentsDatabase[agentName] || { firstname: "", lastname: "", rank: "", habilitations: [], specialities: [] };
+
+    document.getElementById("modalAgentFirstname").value = data.firstname || "";
+    document.getElementById("modalAgentLastname").value = data.lastname || "";
+
+    selectedRankTmp = data.rank || "";
+    selectedSpecsTmp = Array.isArray(data.specialities) ? [...data.specialities] : [];
+    selectedHabilsTmp = Array.isArray(data.habilitations) ? [...data.habilitations] : [];
+
+    renderTriggerFields("rank");
+    renderTriggerFields("spec");
+    renderTriggerFields("habil");
+
+    agentModal.style.display = "flex";
+}
+
+btnModalSave.addEventListener("click", () => {
+    if (currentEditingAgentName && agentsDatabase[currentEditingAgentName]) {
+        agentsDatabase[currentEditingAgentName].firstname = document.getElementById("modalAgentFirstname").value.trim();
+        agentsDatabase[currentEditingAgentName].lastname = document.getElementById("modalAgentLastname").value.trim();
+        agentsDatabase[currentEditingAgentName].rank = selectedRankTmp;
+        agentsDatabase[currentEditingAgentName].specialities = [...selectedSpecsTmp];
+        agentsDatabase[currentEditingAgentName].habilitations = [...selectedHabilsTmp];
+        
+        saveAgentsToStorage();
+        updateAgentBadgesDisplay(currentEditingAgentName);
+    }
+    agentModal.style.display = "none";
+});
+
+btnModalClose.addEventListener("click", () => { agentModal.style.display = "none"; });
+
+function updateAllAgentsAssignments() {
+    document.querySelectorAll(".agent-item").forEach(item => {
+        const name = item.getAttribute("data-agent-name");
+        const assignElement = item.querySelector(".agent-assignment-text");
+        let currentAssignment = "Disponible";
+        for (let i = 1; i <= 30; i++) {
+            const mInput = document.getElementById(`members${i}`);
+            if (mInput && mInput.value.split(',').map(n => n.trim()).includes(name)) {
+                currentAssignment = `Affecté à : ${document.getElementById(`unitTitle${i}`).textContent}`; break;
+            }
+        }
+        assignElement.textContent = currentAssignment;
+        assignElement.style.color = currentAssignment !== "Disponible" ? "#3b82f6" : "#64748b";
+    });
+}
+
+function saveAgentsToStorage() {
+    localStorage.setItem("corg_agents_db", JSON.stringify(agentsDatabase));
+    localStorage.setItem("corg_agents_list", JSON.stringify(listAllAgents));
+}
+
+function saveAllUnitsToStorage() {
+    const unitsData = {};
+    for (let i = 1; i <= 30; i++) {
+        unitsData[i] = {
+            name: document.getElementById(`name${i}`).value, members: document.getElementById(`members${i}`).value,
+            vehicle: document.getElementById(`vehicle${i}`).value, sector: document.getElementById(`sector${i}`).value,
+            info: document.getElementById(`info${i}`).value, opj: document.getElementById(`opj${i}`).value,
+            numberChoice: document.getElementById(`numberChoice${i}`).value, status: document.getElementById(`status${i}`).value,
+            secondsTracked: unitSecondsTracked[i] || 0,
+            weapA: document.getElementById(`weaponsA_${i}`).value, weapB: document.getElementById(`weaponsB_${i}`).value,
+            weapC: document.getElementById(`weaponsC_${i}`).value, weapD: document.getElementById(`weaponsD_${i}`).value
+        };
+    }
+    localStorage.setItem("corg_units_data", JSON.stringify(unitsData));
+}
+
+function loadAllDataFromStorage() {
+    listAllAgents.forEach(agentName => { renderAgentElement(agentName); });
+    const savedUnits = JSON.parse(localStorage.getItem("corg_units_data"));
+    if (savedUnits) {
+        for (let i = 1; i <= 30; i++) {
+            if (savedUnits[i]) {
+                const data = savedUnits[i];
+                document.getElementById(`name${i}`).value = data.name || "";
+                document.getElementById(`members${i}`).value = data.members || "";
+                document.getElementById(`vehicle${i}`).value = data.vehicle || "";
+                document.getElementById(`sector${i}`).value = data.sector || "";
+                document.getElementById(`info${i}`).value = data.info || "";
+                document.getElementById(`opj${i}`).value = data.opj || "";
+                document.getElementById(`numberChoice${i}`).value = data.numberChoice || "";
+                if(data.weapA) document.getElementById(`weaponsA_${i}`).value = data.weapA;
+                if(data.weapB) document.getElementById(`weaponsB_${i}`).value = data.weapB;
+                if(data.weapC) document.getElementById(`weaponsC_${i}`).value = data.weapC;
+                if(data.weapD) document.getElementById(`weaponsD_${i}`).value = data.weapD;
+
+                document.getElementById(`numberChoice${i}`).style.display = (data.opj === "Non" || data.opj === "N/A" || data.opj === "") ? "none" : "block";
+                if(data.name && data.name.trim() !== "") document.getElementById(`unitTitle${i}`).textContent = data.name;
+                if (data.status) updateUnitStatusVisual(i, data.status, data.secondsTracked || 0);
+            }
+        }
+    }
+    updateAllAgentsAssignments();
+}
+
+btnAddAgent.addEventListener("click", addAgent);
+agentInput.addEventListener("keydown", (e) => { if(e.key === "Enter") addAgent(); });
+
+// CONSOLE DE COMMANDE
+const cmdConsole = document.getElementById("cmdConsole");
+cmdConsole.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+        const rawInput = cmdConsole.value.trim();
+        if (rawInput.startsWith("+setall ")) {
+            const targetStatus = rawInput.replace("+setall ", "").trim();
+            if (statuts[targetStatus] !== undefined) {
+                for (let i = 1; i <= 30; i++) updateUnitStatusVisual(i, targetStatus);
+                saveAllUnitsToStorage(); cmdConsole.value = "";
+            } else { triggerConsoleError(); }
+        } else if (rawInput === "+clearall") {
+            localStorage.removeItem("corg_units_data");
+            for (let i = 1; i <= 30; i++) {
+                document.getElementById(`name${i}`).value = ""; document.getElementById(`members${i}`).value = "";
+                document.getElementById(`vehicle${i}`).value = ""; document.getElementById(`info${i}`).value = "";
+                document.getElementById(`sector${i}`).value = ""; document.getElementById(`opj${i}`).value = "";
+                document.getElementById(`numberChoice${i}`).value = ""; document.getElementById(`numberChoice${i}`).style.display = "none";
+                document.getElementById(`weaponsA_${i}`).value = ""; document.getElementById(`weaponsB_${i}`).value = "";
+                document.getElementById(`weaponsC_${i}`).value = ""; document.getElementById(`weaponsD_${i}`).value = "";
+                document.getElementById(`unitTitle${i}`).textContent = `Unité ${i}`; updateUnitStatusVisual(i, "Disponible");
+            }
+            updateAllAgentsAssignments(); saveAllUnitsToStorage(); cmdConsole.value = "";
+        } else { triggerConsoleError(); }
+    }
+});
+
+function triggerConsoleError() {
+    cmdConsole.classList.add("console-error");
+    setTimeout(() => { cmdConsole.value = ""; cmdConsole.classList.remove("console-error"); }, 400);
+}
+
+window.addEventListener("DOMContentLoaded", loadAllDataFromStorage);
+</script>
+</body>
+</html>
